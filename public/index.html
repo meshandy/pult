@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="hr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1d3557">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Pult">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Pult</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css?v=1">
+</head>
+<body>
+  <header class="top">
+    <h1>Pult <span id="unread" class="count" hidden></span></h1>
+    <div class="actions">
+      <button id="refresh" type="button" aria-label="Osvježi">↻</button>
+      <button id="open-settings" type="button" aria-label="Postavke">⚙︎</button>
+    </div>
+  </header>
+
+  <div id="banner" class="banner" hidden></div>
+
+  <main>
+    <section aria-label="Stanje aplikacija">
+      <div id="tiles" class="tiles"></div>
+    </section>
+
+    <section aria-label="Obavijesti">
+      <div class="filters" id="filters"></div>
+      <ul id="list" class="list"></ul>
+      <p id="empty" class="empty" hidden>Nema obavijesti.</p>
+      <div class="row-buttons">
+        <button id="more" type="button" hidden>Starije</button>
+        <button id="read-all" type="button" class="quiet">Označi sve pročitanim</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="settings">
+    <form method="dialog" class="dialog-head">
+      <h2>Postavke</h2>
+      <button aria-label="Zatvori">✕</button>
+    </form>
+
+    <h3>Obavijesti na ovom uređaju</h3>
+    <p id="push-state" class="muted"></p>
+    <p id="ios-help" class="help" hidden>
+      Na iPhoneu obavijesti rade samo iz aplikacije na početnom zaslonu:
+      u Safariju dodirni <b>Dijeli</b> → <b>Dodaj na početni zaslon</b>,
+      zatim otvori <b>Pult</b> s početnog zaslona i ovdje dodirni „Uključi obavijesti”.
+    </p>
+    <div class="row-buttons">
+      <button id="push-on" type="button" class="primary">Uključi obavijesti</button>
+      <button id="push-test" type="button">Pošalji probnu</button>
+    </div>
+    <p class="muted small">Tiho od 22 do 7 h – tada zvoni samo hitno (stranica ne radi). Hitno, a nepročitano 15 min, stiže i e-poštom.</p>
+    <p id="email-state" class="muted small"></p>
+
+    <h3>Pošiljatelji</h3>
+    <p class="muted small">Tajna služi da Pult zna da poruka stvarno dolazi od te aplikacije. Prikazuje se samo jednom – nova tajna poništava staru.</p>
+    <ul id="senders" class="senders"></ul>
+    <div id="secret-box" class="secret" hidden>
+      <p><b id="secret-for"></b> – kopiraj sada, poslije se više ne vidi:</p>
+      <code id="secret-value"></code>
+      <div class="row-buttons">
+        <button id="secret-copy" type="button" class="primary">Kopiraj</button>
+        <button id="secret-hide" type="button">Gotovo</button>
+      </div>
+    </div>
+
+    <p id="version" class="muted small"></p>
+  </dialog>
+
+  <script src="/app.js?v=1" defer></script>
+</body>
+</html>

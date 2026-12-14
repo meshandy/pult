@@ -1,0 +1,39 @@
+name = "pult"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+send_metrics = false
+
+# No *.workers.dev address and no preview addresses: Pult is reachable only at
+# https://pult.kharcan.trade (custom domain added in the Cloudflare dashboard, behind Cloudflare Access).
+workers_dev = false
+preview_urls = false
+
+# Variables set in the dashboard (ACCESS_AUD, NOTIFY_EMAIL) survive each deploy.
+keep_vars = true
+
+[vars]
+PUBLIC_URL = "https://pult.kharcan.trade"
+ACCESS_TEAM = "zabily.cloudflareaccess.com"
+MAIL_FROM = "pult@kharcan.trade"
+TIMEZONE = "Europe/Zagreb"
+
+[assets]
+directory = "public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pult"
+database_id = "REPLACE_WITH_D1_ID"
+
+# Email backup: sends only to addresses verified in Email Routing of kharcan.trade.
+[[send_email]]
+name = "EMAIL"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[version_metadata]
+binding = "CF_VERSION_METADATA"
+
+[observability]
+enabled = true
