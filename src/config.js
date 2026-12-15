@@ -33,6 +33,15 @@ export const REPO_APP = {
   'meshandy/pult': 'pult',
 };
 
+// Question cards: besides the repo owner (Andy), only these GitHub logins may ask (lower case).
+export const QUESTION_ASKERS = [
+  'meshandy',
+  'claude[bot]',
+  'github-actions[bot]',
+  'chatgpt-codex-connector[bot]',
+  'copilot-swe-agent[bot]',
+];
+
 export const FAILS_BEFORE_ALERT = 2; // health checks in a row
 export const EMAIL_AFTER_MIN = 15; // urgent + unread this long → email
 export const QUIET_FROM = 22; // local hour, inclusive

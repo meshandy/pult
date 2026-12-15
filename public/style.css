@@ -123,3 +123,19 @@ dialog h3 { margin: 20px 0 6px; font-size: 17px; }
 .senders button { white-space: nowrap; flex: none; }
 .secret { margin-top: 10px; padding: 10px; border: 2px solid var(--brand); border-radius: 10px; }
 .secret code { display: block; word-break: break-all; font-size: 14px; user-select: all; }
+
+h2.section { font-size: 17px; margin: 18px 0 8px; }
+.banner-inline { margin: 0 0 8px; padding: 8px 12px; border-radius: 10px; background: var(--urgent-bg); font-size: 14px; }
+.qcard { background: var(--card); border: 2px solid var(--brand); border-radius: 12px; padding: 10px 12px; }
+.qcard.urgent { border-color: var(--bad); }
+.qcard .head { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 13px; }
+.qcard .q { margin: 6px 0; font-weight: 700; white-space: pre-wrap; overflow-wrap: anywhere; }
+.qcard .where { color: var(--muted); font-size: 14px; }
+.qcard .options { display: grid; gap: 6px; margin: 10px 0 4px; }
+.qcard .options button { text-align: left; min-height: 44px; }
+.qcard textarea { width: 100%; min-height: 70px; margin-top: 8px; font: inherit; border: 1px solid var(--line); border-radius: 10px; padding: 8px; background: var(--bg); color: var(--ink); }
+.qcard .foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.qcard a { color: var(--brand); }
+.qcard .err { color: var(--bad); font-size: 14px; }
+.item .answer { margin-top: 4px; font-size: 14px; color: var(--ok); white-space: pre-wrap; overflow-wrap: anywhere; }
+.item .answer.closed { color: var(--muted); }

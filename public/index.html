@@ -12,7 +12,7 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icons/icon-192.png">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="/style.css?v=1">
+  <link rel="stylesheet" href="/style.css?v=2">
 </head>
 <body>
   <header class="top">
@@ -28,6 +28,12 @@
   <main>
     <section aria-label="Stanje aplikacija">
       <div id="tiles" class="tiles"></div>
+    </section>
+
+    <section id="questions-box" aria-label="Pitanja" hidden>
+      <h2 class="section">Pitanja za tebe</h2>
+      <p id="no-token" class="banner-inline" hidden>GitHub token još nije postavljen – odgovor se ne može poslati na GitHub.</p>
+      <ul id="questions" class="list"></ul>
     </section>
 
     <section aria-label="Obavijesti">
@@ -60,6 +66,7 @@
     </div>
     <p class="muted small">Tiho od 22 do 7 h – tada zvoni samo hitno (stranica ne radi). Hitno, a nepročitano 15 min, stiže i e-poštom.</p>
     <p id="email-state" class="muted small"></p>
+    <p id="token-state" class="muted small"></p>
 
     <h3>Pošiljatelji</h3>
     <p class="muted small">Tajna služi da Pult zna da poruka stvarno dolazi od te aplikacije. Prikazuje se samo jednom – nova tajna poništava staru.</p>
@@ -76,6 +83,6 @@
     <p id="version" class="muted small"></p>
   </dialog>
 
-  <script src="/app.js?v=1" defer></script>
+  <script src="/app.js?v=2" defer></script>
 </body>
 </html>

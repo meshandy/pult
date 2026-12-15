@@ -164,3 +164,29 @@ test('/in/ping is public and tells nothing but the version', async () => {
   const res = await worker.fetch(new Request('https://pult.kharcan.trade/in/ping'), env);
   assert.deepEqual(await res.json(), { ok: true, version: { id: 'dev' } });
 });
+
+test('question cards over the API: list, filter, status, answer needs login + header', async () => {
+  const { questionsFromComment } = await import('../src/questions.js');
+  const { ensureSchema } = await import('../src/db.js');
+  await ensureSchema(env.DB);
+  await questionsFromComment(env, {
+    action: 'created',
+    repository: { full_name: 'meshandy/tezga' },
+    issue: { number: 3, title: 'Ads' },
+    comment: { id: 9, body: '```pult-question\nShow ads on Sunday?\n- Da\n- Ne\n```', html_url: 'https://github.com/meshandy/tezga/issues/3#issuecomment-9', user: { login: 'claude[bot]' }, author_association: 'NONE' },
+  });
+  const token = await accessToken();
+  assert.equal((await call('/api/questions')).status, 401);
+  const open = await call('/api/questions', { token });
+  assert.equal(open.data.events.length, 1);
+  assert.deepEqual(open.data.events[0].question.options, ['Da', 'Ne']);
+  const list = await call('/api/events?kind=question', { token });
+  assert.equal(list.data.events[0].question.status, 'open');
+  const st = await call('/api/status', { token });
+  assert.deepEqual(st.data.questions, { open: 1, token: false });
+  const id = open.data.events[0].question.id;
+  assert.equal((await call(`/api/questions/${id}/answer`, { method: 'POST', token, body: { choice: 'Da' }, headers: { 'x-pult': '' } })).status, 403);
+  const noToken = await call(`/api/questions/${id}/answer`, { method: 'POST', token, body: { choice: 'Da' } });
+  assert.equal(noToken.status, 503);
+  assert.equal(noToken.data.error, 'no token');
+});

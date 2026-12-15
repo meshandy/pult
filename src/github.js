@@ -1,6 +1,7 @@
 // GitHub webhook → inbox. Secret = the "github" sender secret made in Pult.
 import { REPO_APP } from './config.js';
 import { addEvent } from './notify.js';
+import { questionsFromComment } from './questions.js';
 import { clip, hmacHex, json, nowIso, safeEqual } from './util.js';
 
 export function eventFromGithub(name, p) {
@@ -47,7 +48,12 @@ export async function handleGithub(request, env) {
   } catch {
     return json({ error: 'bad json' }, 400);
   }
-  const ev = eventFromGithub(request.headers.get('x-github-event') || '', payload);
+  const name = request.headers.get('x-github-event') || '';
+  if (name === 'issue_comment') {
+    const ids = await questionsFromComment(env, payload);
+    return json({ ok: true, questions: ids.length });
+  }
+  const ev = eventFromGithub(name, payload);
   if (!ev) return json({ ok: true, ignored: true });
   const delivery = request.headers.get('x-github-delivery');
   const id = await addEvent(env, { ...ev, dedupe: delivery ? `gh:${delivery}` : null });

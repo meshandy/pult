@@ -2,7 +2,7 @@
 // Pult phone app. All text from the server is shown with textContent (never as HTML).
 
 const $ = (id) => document.getElementById(id);
-const state = { status: null, events: [], filter: 'all', oldest: 0, more: false };
+const state = { status: null, events: [], questions: [], filter: 'all', oldest: 0, more: false };
 
 function el(tag, props = {}, ...kids) {
   const n = document.createElement(tag);
@@ -47,7 +47,16 @@ async function api(path, { method = 'GET', body } = {}) {
     throw new Error('login');
   }
   if (!res.ok) {
-    banner(`Greška (${res.status}). Pokušaj ponovo.`);
+    let err = {};
+    try {
+      err = await res.json();
+    } catch {}
+    const msg = {
+      'no token': 'GitHub token nije postavljen (Cloudflare → pult → GITHUB_TOKEN), pa odgovor nije poslan.',
+      github: `GitHub nije primio odgovor (HTTP ${err.status}). Provjeri token pa pokušaj ponovo.`,
+      'already closed': 'To pitanje je već zatvoreno.',
+    }[err.error];
+    banner(msg || `Greška (${res.status}). Pokušaj ponovo.`);
     throw new Error(String(res.status));
   }
   banner('');
@@ -92,7 +101,8 @@ function renderStatus() {
   $('unread').hidden = total === 0;
   if (navigator.setAppBadge) (total ? navigator.setAppBadge(total) : navigator.clearAppBadge()).catch(() => {});
 
-  const chips = [['all', 'Sve'], ['unread', `Nepročitano${total ? ' ' + total : ''}`]];
+  const openQ = s.questions ? s.questions.open : 0;
+  const chips = [['all', 'Sve'], ['unread', `Nepročitano${total ? ' ' + total : ''}`], ['question', `Pitanja${openQ ? ' ' + openQ : ''}`]];
   for (const a of s.apps) chips.push([a.id, `${a.name}${s.unread[a.id] ? ' ' + s.unread[a.id] : ''}`]);
   $('filters').replaceChildren(
     ...chips.map(([id, label]) =>
@@ -121,6 +131,7 @@ function renderEvents(flashId) {
         el('div', { class: 'head' }, el('span', { text: appName(e.app) + (e.urgent ? ' · hitno' : '') }), el('span', { text: ago(e.created) })),
         el('div', { class: 'title', text: e.title }),
         e.body ? el('div', { class: 'body', text: e.body }) : null,
+        e.question ? answerLine(e.question) : null,
         e.link ? el('a', { href: e.link, target: '_blank', rel: 'noopener noreferrer', text: 'Otvori ↗' }) : null,
       );
       li.addEventListener('click', (ev) => {
@@ -133,7 +144,7 @@ function renderEvents(flashId) {
   $('empty').hidden = state.events.length > 0;
   $('more').hidden = !state.more;
   if (flashId) {
-    const n = $(`e${flashId}`);
+    const n = $(`q${flashId}`) || $(`e${flashId}`);
     if (n) {
       n.classList.add('flash');
       n.scrollIntoView({ block: 'center' });
@@ -144,6 +155,7 @@ function renderEvents(flashId) {
 function query(before) {
   const p = new URLSearchParams({ limit: '50' });
   if (state.filter === 'unread') p.set('unread', '1');
+  else if (state.filter === 'question') p.set('kind', 'question');
   else if (state.filter !== 'all') p.set('app', state.filter);
   if (before) p.set('before', String(before));
   return `/api/events?${p}`;
@@ -177,7 +189,80 @@ async function markRead(e) {
 
 async function refresh(flashId) {
   state.status = await api('/api/status');
+  await loadQuestions();
   await loadEvents(flashId);
+}
+
+// ---- question cards ----
+
+function answerLine(q) {
+  if (q.status === 'open') return el('div', { class: 'answer closed', text: 'Čeka tvoj odgovor (gore).' });
+  if (q.status === 'closed') return el('div', { class: 'answer closed', text: 'Zatvoreno bez odgovora u Pultu.' });
+  const a = q.answer || {};
+  return el('div', { class: 'answer', text: `Odgovoreno: ${[a.choice, a.text].filter(Boolean).join(' – ')}` });
+}
+
+async function loadQuestions() {
+  const { events } = await api('/api/questions');
+  state.questions = events;
+  renderQuestions();
+}
+
+function renderQuestions() {
+  const box = $('questions-box');
+  box.hidden = state.questions.length === 0;
+  $('no-token').hidden = !(state.status && state.status.questions && !state.status.questions.token);
+  $('questions').replaceChildren(...state.questions.map(questionCard));
+}
+
+function questionCard(e) {
+  const q = e.question;
+  const buttons = [];
+  const textBox = q.own ? el('textarea', { placeholder: q.options.length ? 'Tvoj tekst (nije obavezno)' : 'Tvoj odgovor', maxlength: '4000' }) : null;
+  const send = async (choice) => {
+    const text = textBox ? textBox.value.trim() : '';
+    if (!choice && !text) {
+      textBox && textBox.focus();
+      return;
+    }
+    for (const b of buttons) b.disabled = true;
+    try {
+      await api(`/api/questions/${q.id}/answer`, { method: 'POST', body: { choice, text } });
+      await refresh();
+    } catch {
+      for (const b of buttons) b.disabled = false;
+    }
+  };
+  for (const o of q.options) buttons.push(el('button', { type: 'button', text: o, onclick: () => send(o) }));
+  const sendText = q.own ? el('button', { type: 'button', class: 'primary', text: q.options.length ? 'Pošalji samo tekst' : 'Pošalji', onclick: () => send('') }) : null;
+  if (sendText) buttons.push(sendText);
+  const close = el('button', {
+    type: 'button',
+    class: 'quiet',
+    text: 'Zatvori',
+    onclick: async () => {
+      if (!confirm('Zatvoriti pitanje bez odgovora iz Pulta? (npr. već si odgovorio na GitHubu)')) return;
+      await api(`/api/questions/${q.id}/close`, { method: 'POST' });
+      await refresh();
+    },
+  });
+  buttons.push(close);
+  return el(
+    'li',
+    { class: `qcard${e.urgent ? ' urgent' : ''}`, id: `q${e.id}` },
+    el('div', { class: 'head' }, el('span', { text: appName(e.app) + (e.urgent ? ' · hitno' : '') }), el('span', { text: ago(e.created) })),
+    el('div', { class: 'q', text: q.question }),
+    el('div', { class: 'where', text: `${q.repo.split('/')[1]} #${q.number}${q.issue_title ? ' · ' + q.issue_title : ''} · pita ${q.asker}` }),
+    q.options.length ? el('div', { class: 'options' }, ...buttons.slice(0, q.options.length)) : null,
+    textBox,
+    q.post_error ? el('div', { class: 'err', text: `Zadnje slanje nije uspjelo (${q.post_error}).` }) : null,
+    el(
+      'div',
+      { class: 'foot' },
+      e.link ? el('a', { href: e.link, target: '_blank', rel: 'noopener noreferrer', text: 'Otvori na GitHubu ↗' }) : el('span'),
+      el('span', {}, sendText, close),
+    ),
+  );
 }
 
 // ---- push on this device ----
@@ -240,6 +325,7 @@ function renderSettings() {
   const s = state.status;
   if (!s) return;
   $('email-state').textContent = s.email ? 'E-pošta za hitno: postavljena.' : 'E-pošta za hitno: još nije postavljena.';
+  $('token-state').textContent = s.questions && s.questions.token ? 'GitHub token za odgovore: postavljen.' : 'GitHub token za odgovore: još nije postavljen.';
   $('version').textContent = `Verzija: ${s.version.tag || s.version.id || ''}`;
   $('senders').replaceChildren(
     ...s.senders.map((x) =>

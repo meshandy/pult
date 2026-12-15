@@ -44,6 +44,27 @@ const SCHEMA = [
     created TEXT NOT NULL,
     last_used TEXT
   )`,
+  `CREATE TABLE IF NOT EXISTS questions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    event_id INTEGER NOT NULL UNIQUE,
+    app TEXT NOT NULL,
+    repo TEXT NOT NULL,
+    number INTEGER NOT NULL,
+    comment_id INTEGER NOT NULL,
+    comment_url TEXT NOT NULL DEFAULT '',
+    issue_title TEXT NOT NULL DEFAULT '',
+    asker TEXT NOT NULL DEFAULT '',
+    question TEXT NOT NULL,
+    options TEXT NOT NULL DEFAULT '[]',
+    own INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'open',
+    answer TEXT,
+    answered_at TEXT,
+    answer_url TEXT,
+    post_error TEXT,
+    created TEXT NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS questions_status ON questions(status)`,
   `CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
 ];
 
