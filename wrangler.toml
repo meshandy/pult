@@ -7,6 +7,7 @@ send_metrics = false
 # https://pult.kharcan.trade (custom domain added in the Cloudflare dashboard, behind Cloudflare Access).
 workers_dev = false
 preview_urls = false
+routes = [{ pattern = "pult.kharcan.trade", custom_domain = true }]
 
 # Variables set in the dashboard (ACCESS_AUD, NOTIFY_EMAIL) survive each deploy.
 keep_vars = true
