@@ -20,7 +20,7 @@ Undo steps are plain text on purpose.
 
 | # | What | Where | Undo |
 |---|------|-------|------|
-| 9 | Fine-grained token **pult-answers**: only the 7 repos above, Issues = Read and write, Pull requests = Read and write, 1 year | GitHub → Settings → Developer settings → Fine-grained tokens | Revoke the token |
+| 9 | Fine-grained token **pult-answers**: only the 7 repos above, Issues = Read and write, Pull requests = Read and write, no expiration | GitHub → Settings → Developer settings → Fine-grained tokens | Revoke the token |
 | 10 | Worker secret `GITHUB_TOKEN` (type Secret) = that token | pult → Settings → Variables and secrets | Delete it → Deploy (answers then stay in Pult) |
 | 11 | Each of the 7 webhooks: also tick **Issue comments** | each repo → Settings → Webhooks → Edit → Let me select individual events | Untick it |
 
@@ -37,6 +37,7 @@ Undo steps are plain text on purpose.
 
 ## Lessons
 
+- Fine-grained token permissions start as **Read-only**: switch Issues and Pull requests to **Read and write**, or answers fail with HTTP 403 (15 Dec 2026). Editing the token keeps the same token – no Cloudflare change needed.
 - All 6 health tiles showed the expected codes on the first live day (15 Dec 2026).
 - No push at night? Sleep/Focus mode hides it – look in Notification Center first.
 - GitHub webhook 401 = wrong secret. Use the **GitHub (webhook)** row in Pult (not an app row), copy with the copy button.
@@ -48,4 +49,3 @@ Undo steps are plain text on purpose.
 
 - Email backup is untested end to end (it sends only when an urgent event stays unread 15 min).
 - An Uplatnice sender secret was made by mistake on 15 Dec – press **Nova tajna** for Uplatnice when connecting it.
-- The GitHub token expires after 1 year (Dec 2027): make a new one and replace `GITHUB_TOKEN`.
